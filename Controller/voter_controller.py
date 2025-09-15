@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from Model.voter_model import Voter
+from Model.voter_model import Voter,VoterUpdate
 from Data.data import voters_db
 from typing import List
 
@@ -22,13 +22,24 @@ def get_voter_by_id(voter_id: int) -> Voter:
     raise HTTPException(status_code=404, detail=f"Voter with id: {voter_id} not found")
 
 
-def update_voter(voter_id: int, voter_data: Voter) -> Voter:
+def update_voter(voter_id: int, data: VoterUpdate) -> Voter:
     for i, v in enumerate(voters_db):
         if v.voter_id == voter_id:
-            # age validation
-            if voter_data.age < 18:
-                raise HTTPException(status_code=400, detail=f"invalid age: {voter_data.age}, must be 18 or older")
-            voters_db[i].name = voter_data.name
-            voters_db[i].age = voter_data.age
-            return voters_db[i]
+            updated = Voter(
+                voter_id=voter_id,
+                name=data.name,
+                age=data.age,
+                has_voted=data.has_voted
+            )
+            voters_db[i] = updated
+            return updated
+    raise HTTPException(status_code=404, detail=f"voter with id: {voter_id} was not found")
+
+
+
+def delete_voter(voter_id: int) -> dict:
+    for i, v in enumerate(voters_db):
+        if v.voter_id == voter_id:
+            voters_db.pop(i)
+            return {"message": f"voter with id: {voter_id} deleted successfully"}
     raise HTTPException(status_code=404, detail=f"voter with id: {voter_id} was not found")
